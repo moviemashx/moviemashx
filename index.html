@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieMashX – Viral Movie Clips</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --red: #e8192c;
+    --red-dark: #b01020;
+    --gold: #f5c518;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #1a1a1a;
+    --muted: #888;
+    --text: #f0f0f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: .4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: linear-gradient(to bottom, rgba(0,0,0,.95), transparent);
+    transition: background .3s;
+  }
+  nav.scrolled { background: rgba(10,10,10,.97); box-shadow: 0 2px 20px #000; }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .logo span { color: var(--red); }
+
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: #ccc;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--red); }
+
+  .fb-btn {
+    background: #1877f2;
+    color: #fff;
+    padding: 9px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .2s, transform .2s;
+  }
+  .fb-btn:hover { background: #0f5bbf; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(232,25,44,.18) 0%, transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,.012) 2px,
+        rgba(255,255,255,.012) 4px
+      );
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(232,25,44,.15);
+    border: 1px solid rgba(232,25,44,.4);
+    color: var(--red);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp .6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    line-height: .95;
+    letter-spacing: 3px;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--red);
+    display: block;
+  }
+
+  .hero p {
+    max-width: 560px;
+    color: #aaa;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    margin: 24px auto 40px;
+    animation: fadeUp .7s .2s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp .7s .3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: #fff;
+    padding: 14px 32px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    box-shadow: 0 0 30px rgba(232,25,44,.35);
+  }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 6px 40px rgba(232,25,44,.5); }
+
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+    padding: 14px 32px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,.07); transform: translateY(-2px); }
+
+
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 90px 40px; position: relative; }
+  .section-label {
+    display: inline-block;
+    color: var(--red);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+  }
+  .section-title span { color: var(--red); }
+
+  /* ── GENRE GRID ── */
+  .genre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .genre-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 14px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: transform .25s, border-color .25s, background .25s;
+    cursor: default;
+  }
+  .genre-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  }
+  .genre-emoji {
+    font-size: 2.4rem;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .genre-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .genre-card p { font-size: .88rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── WHY US ── */
+  .why-bg { background: var(--dark); }
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .why-card {
+    padding: 32px 24px;
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 12px;
+    transition: border-color .25s, background .25s;
+    text-align: center;
+  }
+  .why-card:hover { border-color: var(--red); background: rgba(232,25,44,.05); }
+  .why-icon {
+    width: 54px; height: 54px;
+    background: rgba(232,25,44,.12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 1.3rem;
+    color: var(--red);
+  }
+  .why-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+  .why-card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── FACEBOOK CTA ── */
+  .fb-cta {
+    background: linear-gradient(135deg, #0f1f3d 0%, #0a0a0a 50%, #1a0507 100%);
+    text-align: center;
+    padding: 100px 40px;
+  }
+  .fb-cta-inner { max-width: 600px; margin: 0 auto; }
+  .fb-cta-icon {
+    width: 80px; height: 80px;
+    background: #1877f2;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    font-size: 2.2rem;
+    color: #fff;
+    box-shadow: 0 0 40px rgba(24,119,242,.4);
+  }
+  .fb-cta h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .fb-cta p { color: #aaa; font-size: 1.05rem; line-height: 1.7; margin-bottom: 36px; }
+  .fb-follow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #1877f2;
+    color: #fff;
+    padding: 16px 40px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 1.05rem;
+    font-weight: 600;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    box-shadow: 0 0 30px rgba(24,119,242,.3);
+  }
+  .fb-follow-btn:hover { background: #0f5bbf; transform: translateY(-2px); box-shadow: 0 8px 40px rgba(24,119,242,.5); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #070707;
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 20px;
+  }
+  footer .logo { font-size: 1.5rem; }
+  .footer-copy { color: var(--muted); font-size: .82rem; }
+  .social-links { display: flex; gap: 14px; }
+  .social-links a {
+    width: 38px; height: 38px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #aaa;
+    text-decoration: none;
+    font-size: .9rem;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .social-links a:hover { border-color: var(--red); color: var(--red); background: rgba(232,25,44,.08); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 20px; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; justify-content: center; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">Movie<span>MashX</span></a>
+  <ul class="nav-links">
+    <li><a href="#clips">Clips</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#follow">Follow</a></li>
+  </ul>
+  <a href="https://www.facebook.com/moviemashx" target="_blank" class="fb-btn">
+    <i class="fab fa-facebook-f"></i> Follow on Facebook
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-tag"><i class="fas fa-fire"></i> Viral Movie Clips Every Day</div>
+  <h1>The Best <em>Movie Clips</em> On The Internet</h1>
+  <p>Epic fights, iconic dialogues, jaw-dropping scenes — we drop the most viral movie moments straight to your feed.</p>
+  <div class="hero-btns">
+    <a href="https://www.facebook.com/moviemashx" target="_blank" class="btn-primary"><i class="fas fa-film"></i> See What We Post</a>
+    <a href="https://www.facebook.com/moviemashx" target="_blank" class="btn-ghost"><i class="fab fa-facebook-f"></i> Visit Our Page</a>
+  </div>
+
+</section>
+
+<!-- GENRES -->
+<section id="clips">
+  <div style="max-width:1100px; margin:0 auto;">
+    <span class="section-label">🎬 What We Post</span>
+    <h2 class="section-title">Every Genre. <span>Every Vibe.</span></h2>
+    <div class="genre-grid">
+      <div class="genre-card" style="--accent:#e8192c">
+        <div class="genre-emoji">💥</div>
+        <h3>Action</h3>
+        <p>Epic fights, car chases & jaw-dropping stunts</p>
+      </div>
+      <div class="genre-card" style="--accent:#f5c518">
+        <div class="genre-emoji">😂</div>
+        <h3>Comedy</h3>
+        <p>The scenes that make you spit out your drink</p>
+      </div>
+      <div class="genre-card" style="--accent:#7c3aed">
+        <div class="genre-emoji">👻</div>
+        <h3>Horror</h3>
+        <p>Scenes that will keep you up at night</p>
+      </div>
+      <div class="genre-card" style="--accent:#0ea5e9">
+        <div class="genre-emoji">🚀</div>
+        <h3>Sci-Fi</h3>
+        <p>Mind-bending moments from another world</p>
+      </div>
+      <div class="genre-card" style="--accent:#10b981">
+        <div class="genre-emoji">🎭</div>
+        <h3>Drama</h3>
+        <p>Iconic dialogues and emotional breakdowns</p>
+      </div>
+      <div class="genre-card" style="--accent:#f97316">
+        <div class="genre-emoji">🔥</div>
+        <h3>Viral Moments</h3>
+        <p>Whatever the internet can't stop talking about</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" class="why-bg">
+  <div style="max-width:1100px; margin:0 auto;">
+    <span class="section-label">Why Follow Us</span>
+    <h2 class="section-title">What Makes <span>MovieMashX</span> Different</h2>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon"><i class="fas fa-fire"></i></div>
+        <h4>Only Viral Clips</h4>
+        <p>We only post scenes that are already blowing up — the stuff everyone's talking about.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fas fa-clock"></i></div>
+        <h4>Daily Updates</h4>
+        <p>Fresh clips every single day. Your feed never gets boring when MovieMashX is on it.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fas fa-film"></i></div>
+        <h4>All Genres</h4>
+        <p>Action, comedy, horror, drama, sci-fi — we cover every corner of cinema.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fas fa-heart"></i></div>
+        <h4>Made by Movie Lovers</h4>
+        <p>Run by people who genuinely love cinema — not algorithms, not bots.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACEBOOK CTA -->
+<section id="follow" class="fb-cta">
+  <div class="fb-cta-inner">
+    <div class="fb-cta-icon"><i class="fab fa-facebook-f"></i></div>
+    <h2>Join Us on Facebook</h2>
+    <p>Follow <strong>MovieMashX</strong> on Facebook to get the hottest viral movie clips delivered straight to your feed — every single day.</p>
+    <a href="https://www.facebook.com/moviemashx" target="_blank" class="fb-follow-btn">
+      <i class="fab fa-facebook-f"></i> Follow MovieMashX
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo">Movie<span>MashX</span></a>
+  <p class="footer-copy">© <span id="yr"></span> MovieMashX. All rights reserved.</p>
+
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+</script>
+</body>
+</html>
